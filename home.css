@@ -1,0 +1,927 @@
+/* Seeding landing: one day, scrolled. The page runs from dawn to night through the film's sky
+   (store-metadata/film), so each section owns a slice of that sky and the ink that reads on it.
+   d- = day ink, k- = dusk ink, n- = night ink. Motion layouts live under .motion (set before paint).
+   Light: one sun all day; it has fully set before the one moon comes up over the night valley at the end.
+   Dark (the default; the header toggle saves light): the same day seen at night, with a full moon where the sun would be.
+   Since 2.2.0 (#131) a few of the app's paper pieces live here too: torn-paper hills, the paper sun and moon, stitched
+   cards and the paper sea at golden hour (see the end of this file). */
+
+.home {
+  --s-top: #E7ECE1;
+  --s-mid: #F6E6CC;
+  --s-horizon: #F7DDB9;
+  --s-morning: #E4ECE4;
+  --s-noon: #EEEEE0;
+  --s-after: #F1EAD8;
+  --s-gold: #F5DCB6;
+  --s-dusk0: #EFB394;
+  --s-dusk1: #D8918A;
+  --s-dusk2: #A27590;
+  --s-dusk3: #5C5679;
+  --s-night0: #2B3249;
+  --s-night1: #161D28;
+  --s-night2: #0D120F;
+
+  --r1: #B8C6C8; --r2: #9BB0A8; --r3: #7D9A80; --r4: #6A8D62; --r5: #46683F;
+  --rim: rgb(255 248 230 / 0.8);
+  --predawn: linear-gradient(to bottom, #A3A8BD 0%, #CDB5B8 55%, #E9C3A6 100%);
+  --sun-core: #FFF7E2; --sun-edge: #FDE3B2; --sun-glow: rgb(252 224 172 / 0.75); --sun-halo: rgb(252 224 172 / 0.35);
+  --sun-size: clamp(96px, 11vw, 176px);
+  --sky-glow: rgb(252 224 172 / 0.7); --sky-halo: rgb(252 224 172 / 0.26);
+
+  /* leaves blown off the tree, in the app's stage art greens (src/utils/stageArt.ts) */
+  --p-canopy-hi: #74B57F; --p-glow: rgb(255 255 255 / 0.75);
+
+  --d-ink: #1B2418; --d-ink-2: #3B4638; --d-ink-3: #56634F; --d-accent: #2F6A3F;
+  --d-btn: #3A7D4C; --d-btn-ink: #FFFFFF; --d-line: rgb(27 36 24 / 0.22);
+
+  --k-ink: #3A1F25; --k-ink-2: #4E2E33;
+  --gold-core: #FFF6E4; --gold-mid: #FBD9A8; --gold-edge: #F3AE86;
+  --wind: rgb(255 252 244 / 0.85);
+
+  --n-ink: #EEF3EA; --n-ink-2: #C6D0C2; --n-ink-3: #9AA796; --n-accent: #9FD6A9;
+  --n-btn: #7FC48F; --n-btn-ink: #0D1A10; --n-line: rgb(238 243 234 / 0.14);
+
+  /* the valley again at sunset, looking west; the near ridge is the colour the nightfall sky starts from */
+  --dk1: #C4848A; --dk2: #B37C8D; --dk3: var(--s-dusk2); --dk-rim: rgb(255 226 190 / 0.85);
+  --sun-lift: 0.6;
+
+  /* the valley once more at the end, at night */
+  --e1: #223230; --e2: #1A2A24; --e3: #15241D; --e4: #111D17; --e5: #0D1811; --e-rim: rgb(214 226 236 / 0.22);
+  --e-horizon: #1B2721;
+
+  /* app tokens the HTML components need beyond the shared ones (palette.ts) */
+  --faint: #9DA69A; --relapse: #B7791F; --relapse-ink: #895B17; --relapse-soft: #F6EEE2; --amber-bar: #E3C9A2;
+  --hm0: #EBEFE6; --hm1: #CFE0C8; --hm2: #A9C9A2; --hm3: #7FAE7D; --hm4: #3A7D4C;
+  --bloom-tint: color-mix(in srgb, #D9668A 7%, var(--surface));
+
+  /* the app cards follow the page's theme, not the device's: light here, the app's own dark theme below */
+  --bg: #F4F6F1; --surface: #FFFFFF; --subtle: #EBEFE6; --border: #E1E7DA; --fg: #1B2418; --body: #3B4638; --muted: #637060;
+  --primary: #3A7D4C; --primary-ink: #2F6A3F; --primary-soft: #E2EDDC; --on-primary: #FFFFFF; --frame: #1B2418;
+
+  background: var(--s-night2);
+  overflow-x: clip;
+}
+
+/* Dark: the same day seen at night. The sky runs from late evening into deep night, a full moon stands where the sun
+   would and crosses the afternoon in its place, and the app's cards switch to the app's own dark theme */
+:root[data-theme="dark"] .home {
+  --s-top: #0D1218; --s-mid: #141B26; --s-horizon: #212A3B;
+  --s-morning: #121A17; --s-noon: #141C1B; --s-after: #161D21; --s-gold: #1A2130;
+  --s-dusk0: #1D2335; --s-dusk1: #20273A; --s-dusk2: #1A2030; --s-dusk3: #161C2A; --s-night0: #131925;
+
+  --r1: #2B3545; --r2: #243039; --r3: #1D2A27; --r4: #17231E; --r5: #111C16;
+  --rim: rgb(214 226 236 / 0.22);
+  --predawn: transparent;
+  --sun-core: #F7F3E6; --sun-edge: #E4E1D2; --sun-glow: rgb(243 238 220 / 0.22); --sun-halo: rgb(243 238 220 / 0.08);
+  --sky-glow: rgb(243 238 220 / 0.3); --sky-halo: rgb(243 238 220 / 0.1);
+  --gold-core: #F7F3E6; --gold-mid: #EDEADF; --gold-edge: #E4E1D2;
+  --p-glow: rgb(214 226 236 / 0.22);
+
+  --d-ink: #EEF3EA; --d-ink-2: #C6D0C2; --d-ink-3: #9AA796; --d-accent: #9FD6A9;
+  --d-btn: #7FC48F; --d-btn-ink: #0D1A10; --d-line: rgb(238 243 234 / 0.22);
+  --k-ink: #EEF3EA; --k-ink-2: #C6D0C2;
+  --wind: rgb(214 226 236 / 0.5);
+  --dk1: #262E42; --dk2: #20283A; --dk-rim: rgb(214 226 236 / 0.2);
+
+  --faint: #657063; --relapse: #E0A548; --relapse-ink: #E0A548; --relapse-soft: #423B21; --amber-bar: #6E5A2E;
+  --hm0: #1E271E; --hm1: #284030; --hm2: #3A6445; --hm3: #5A9A68; --hm4: #7FC48F;
+  --bg: #0D120D; --surface: #161D16; --subtle: #1E271E; --border: #253025; --fg: #E7EDE3; --body: #C2CCBE; --muted: #95A391;
+  --primary: #7FC48F; --primary-ink: #8FD09E; --primary-soft: #1C2E20; --on-primary: #0D1A10; --frame: #2B362B;
+}
+:root[data-theme="dark"] .hero-sky .stars { opacity: 0.8; }
+:root[data-theme="dark"] .haze { opacity: 0.12; }
+
+.home h1, .home h2, .home h3 { color: inherit; }
+.home .btn { border-radius: 999px; padding: 0 28px; }
+
+.stars {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700'%3E%3Ccircle cx='370' cy='622' r='1.20' fill='%23FFFFFF' fill-opacity='0.71'/%3E%3Ccircle cx='342' cy='14' r='1.73' fill='%23D6E4FF' fill-opacity='0.64'/%3E%3Ccircle cx='106' cy='525' r='1.31' fill='%23FFFFFF' fill-opacity='0.41'/%3E%3Ccircle cx='563' cy='550' r='0.51' fill='%23FFFFFF' fill-opacity='0.56'/%3E%3Ccircle cx='185' cy='479' r='1.16' fill='%23FFFFFF' fill-opacity='0.65'/%3E%3Ccircle cx='806' cy='445' r='1.07' fill='%23FFFFFF' fill-opacity='0.44'/%3E%3Ccircle cx='530' cy='632' r='1.10' fill='%23FFFFFF' fill-opacity='0.83'/%3E%3Ccircle cx='726' cy='651' r='1.17' fill='%23FFFFFF' fill-opacity='0.66'/%3E%3Ccircle cx='130' cy='92' r='0.72' fill='%23FFFFFF' fill-opacity='0.48'/%3E%3Ccircle cx='345' cy='225' r='0.76' fill='%23FFFFFF' fill-opacity='0.91'/%3E%3Ccircle cx='240' cy='588' r='0.50' fill='%23FFFFFF' fill-opacity='0.72'/%3E%3Ccircle cx='852' cy='222' r='0.54' fill='%23D6E4FF' fill-opacity='0.60'/%3E%3Ccircle cx='82' cy='90' r='1.00' fill='%23FFFFFF' fill-opacity='0.87'/%3E%3Ccircle cx='602' cy='348' r='1.00' fill='%23FFFFFF' fill-opacity='0.88'/%3E%3Ccircle cx='346' cy='196' r='0.50' fill='%23FFE9C8' fill-opacity='0.84'/%3E%3Ccircle cx='718' cy='283' r='0.53' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3Ccircle cx='87' cy='690' r='1.19' fill='%23D6E4FF' fill-opacity='0.56'/%3E%3Ccircle cx='488' cy='71' r='0.50' fill='%23FFFFFF' fill-opacity='0.60'/%3E%3Ccircle cx='526' cy='164' r='0.55' fill='%23FFE9C8' fill-opacity='0.62'/%3E%3Ccircle cx='569' cy='272' r='0.59' fill='%23FFE9C8' fill-opacity='0.46'/%3E%3Ccircle cx='454' cy='605' r='0.52' fill='%23FFE9C8' fill-opacity='0.61'/%3E%3Ccircle cx='483' cy='490' r='1.68' fill='%23FFFFFF' fill-opacity='0.51'/%3E%3Ccircle cx='325' cy='553' r='0.83' fill='%23FFFFFF' fill-opacity='0.62'/%3E%3Ccircle cx='317' cy='457' r='1.01' fill='%23FFFFFF' fill-opacity='0.89'/%3E%3Ccircle cx='662' cy='620' r='0.53' fill='%23FFFFFF' fill-opacity='0.50'/%3E%3Ccircle cx='328' cy='190' r='0.71' fill='%23D6E4FF' fill-opacity='0.45'/%3E%3Ccircle cx='153' cy='385' r='0.77' fill='%23FFFFFF' fill-opacity='0.87'/%3E%3Ccircle cx='239' cy='613' r='0.54' fill='%23FFFFFF' fill-opacity='0.63'/%3E%3Ccircle cx='655' cy='642' r='0.52' fill='%23FFFFFF' fill-opacity='0.67'/%3E%3Ccircle cx='37' cy='448' r='1.53' fill='%23FFFFFF' fill-opacity='0.60'/%3E%3Ccircle cx='189' cy='526' r='0.51' fill='%23FFFFFF' fill-opacity='0.96'/%3E%3Ccircle cx='479' cy='567' r='1.09' fill='%23FFFFFF' fill-opacity='0.66'/%3E%3Ccircle cx='44' cy='3' r='1.19' fill='%23FFFFFF' fill-opacity='0.78'/%3E%3Ccircle cx='587' cy='418' r='1.74' fill='%23D6E4FF' fill-opacity='0.89'/%3E%3Ccircle cx='777' cy='25' r='0.52' fill='%23FFFFFF' fill-opacity='0.49'/%3E%3Ccircle cx='249' cy='510' r='0.55' fill='%23FFFFFF' fill-opacity='0.80'/%3E%3Ccircle cx='608' cy='347' r='1.10' fill='%23FFFFFF' fill-opacity='0.47'/%3E%3Ccircle cx='722' cy='472' r='1.08' fill='%23FFFFFF' fill-opacity='0.87'/%3E%3Ccircle cx='727' cy='626' r='0.75' fill='%23FFFFFF' fill-opacity='0.74'/%3E%3Ccircle cx='327' cy='372' r='0.85' fill='%23FFFFFF' fill-opacity='0.41'/%3E%3Ccircle cx='390' cy='567' r='0.57' fill='%23FFFFFF' fill-opacity='0.53'/%3E%3Ccircle cx='653' cy='410' r='0.81' fill='%23FFFFFF' fill-opacity='0.64'/%3E%3Ccircle cx='718' cy='551' r='0.91' fill='%23FFFFFF' fill-opacity='0.77'/%3E%3Ccircle cx='756' cy='370' r='0.51' fill='%23FFFFFF' fill-opacity='0.85'/%3E%3Ccircle cx='101' cy='620' r='0.72' fill='%23FFFFFF' fill-opacity='0.56'/%3E%3Ccircle cx='58' cy='242' r='1.65' fill='%23FFFFFF' fill-opacity='0.95'/%3E%3Ccircle cx='95' cy='637' r='0.53' fill='%23FFFFFF' fill-opacity='0.56'/%3E%3Ccircle cx='48' cy='615' r='0.62' fill='%23FFFFFF' fill-opacity='0.55'/%3E%3Ccircle cx='221' cy='204' r='0.75' fill='%23FFFFFF' fill-opacity='0.99'/%3E%3Ccircle cx='282' cy='28' r='1.01' fill='%23FFFFFF' fill-opacity='0.39'/%3E%3Ccircle cx='568' cy='453' r='0.59' fill='%23FFE9C8' fill-opacity='0.66'/%3E%3Ccircle cx='381' cy='494' r='0.78' fill='%23FFFFFF' fill-opacity='0.97'/%3E%3Ccircle cx='491' cy='0' r='0.81' fill='%23FFFFFF' fill-opacity='0.37'/%3E%3Ccircle cx='835' cy='191' r='0.66' fill='%23D6E4FF' fill-opacity='0.95'/%3E%3Ccircle cx='614' cy='472' r='0.50' fill='%23FFFFFF' fill-opacity='0.92'/%3E%3Ccircle cx='799' cy='613' r='0.50' fill='%23FFFFFF' fill-opacity='0.57'/%3E%3Ccircle cx='25' cy='589' r='1.19' fill='%23FFFFFF' fill-opacity='0.83'/%3E%3Ccircle cx='96' cy='196' r='0.52' fill='%23FFE9C8' fill-opacity='0.91'/%3E%3Ccircle cx='380' cy='524' r='0.50' fill='%23FFFFFF' fill-opacity='0.39'/%3E%3Ccircle cx='14' cy='305' r='0.60' fill='%23FFFFFF' fill-opacity='0.99'/%3E%3Ccircle cx='700' cy='423' r='0.50' fill='%23FFE9C8' fill-opacity='0.99'/%3E%3Ccircle cx='208' cy='492' r='1.09' fill='%23FFFFFF' fill-opacity='0.54'/%3E%3Ccircle cx='875' cy='97' r='0.60' fill='%23D6E4FF' fill-opacity='0.84'/%3E%3Ccircle cx='702' cy='513' r='0.69' fill='%23FFE9C8' fill-opacity='0.56'/%3E%3C/svg%3E");
+  background-size: 900px 700px;
+}
+
+/* Header sits on the dawn sky */
+
+.home-header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
+.home-header .brand { color: var(--d-ink); }
+.home-header nav { display: flex; align-items: center; gap: 18px; }
+.home-header nav a { color: var(--d-accent); white-space: nowrap; }
+.theme-toggle {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--d-line); background: color-mix(in srgb, var(--surface) 45%, transparent); color: var(--d-ink);
+}
+.theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .ti-sun, :root[data-theme="dark"] .theme-toggle .ti-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .ti-sun { display: block; }
+
+/* Dawn */
+
+.hero {
+  --land-h: clamp(280px, 46vh, 520px);
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: max(100svh, 700px);
+  display: flex; flex-direction: column;
+  color: var(--d-ink-2);
+  background: linear-gradient(to bottom, var(--s-top) 0%, var(--s-mid) 42%, var(--s-horizon) 70%, var(--s-horizon) 100%);
+  --focus: var(--d-btn);
+}
+.hero-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-sky .stars { opacity: 0; will-change: transform; }
+.predawn { position: absolute; inset: 0; background: var(--predawn); opacity: 0; }
+.sun {
+  position: absolute; right: 31%; bottom: calc(var(--land-h) * var(--sun-lift));
+  width: var(--sun-size); aspect-ratio: 1; border-radius: 50%;
+  will-change: transform;
+}
+
+.hero-copy { position: relative; z-index: 5; display: grid; gap: 24px; justify-items: start; padding-top: clamp(104px, 15vh, 148px); padding-bottom: calc(var(--land-h) * 0.66); }
+.hero h1 {
+  color: var(--d-ink);
+  font-size: clamp(2.75rem, 0.9rem + 5.6vw, 6.5rem);
+  line-height: 1; letter-spacing: -0.03em; font-weight: 300;
+  max-width: 10.5em;
+}
+.hero .lede { font-size: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem); max-width: 31rem; }
+.hero-actions { margin-top: 4px; }
+.hero .small { font-size: 0.9375rem; color: var(--d-ink-3); }
+.hline-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+
+.land { position: absolute; left: 0; right: 0; bottom: 0; height: var(--land-h); z-index: 2; pointer-events: none; will-change: transform; }
+.ridges { position: absolute; inset: 0; }
+/* one composited layer per hill: home.js moves and scales the layer, so nothing repaints while the camera flies in */
+.ridges .g { position: absolute; inset: 0; will-change: transform; }
+.ridges .rs { display: block; width: 100%; height: 100%; overflow: visible; }
+.r1 { fill: var(--r1); } .r2 { fill: var(--r2); } .r3 { fill: var(--r3); } .r4 { fill: var(--r4); } .r5 { fill: var(--r5); }
+.rsh { fill: var(--paper-shadow); } .rco { fill: var(--paper-core); }
+/* the noon light that the valley fades into at the end of the dolly (the afternoon starts on it): one even fade, no band crossing the hills */
+.hero-veil { display: none; }
+.motion .hero-veil {
+  display: block; position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0;
+  background: var(--s-noon); will-change: opacity;
+}
+
+@media (max-width: 879px) {
+  .hero { --land-h: max(330px, 88vw); }
+  .hero-copy { padding-bottom: 0; }
+  .land { position: relative; margin-top: -4vw; }
+  .sun { right: 10%; bottom: auto; top: calc(100% - var(--land-h) * 0.98); }
+}
+
+/* Afternoon: the app */
+
+.tour {
+  position: relative; overflow-x: clip; color: var(--d-ink-2); --focus: var(--d-btn);
+  background: linear-gradient(to bottom, var(--s-noon), var(--s-after) 55%, var(--s-gold));
+  padding: clamp(80px, 12vh, 140px) 0 clamp(96px, 14vh, 160px);
+}
+.tour-track { position: relative; z-index: 1; display: grid; gap: 72px; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.tour h2 { color: var(--d-ink); font-size: clamp(2.25rem, 0.9rem + 4.6vw, 5.25rem); line-height: 0.98; letter-spacing: -0.04em; max-width: 9.5em; }
+.tour-item { display: grid; gap: 28px 56px; align-items: center; grid-template-columns: minmax(0, 390px) minmax(0, 24rem); }
+.card-slot { width: min(100%, 390px); }
+.tour-copy { display: grid; gap: 12px; }
+.tour-copy h3 { color: var(--d-ink); font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem); line-height: 1.08; letter-spacing: -0.025em; }
+
+@media (max-width: 879px) {
+  .tour-item { grid-template-columns: none; }
+}
+
+/* Golden hour: an urge is wind over the water. The app's Ride the wave circle breathes over the paper sea */
+
+.urge {
+  --dusk-h: clamp(150px, 26vh, 320px);
+  position: relative; overflow: hidden; color: var(--k-ink-2); --focus: var(--k-ink);
+  background: linear-gradient(to bottom, var(--s-gold) 0%, var(--s-dusk0) 60%, var(--s-dusk1) 100%);
+  padding: clamp(88px, 13vh, 150px) 0 calc(clamp(40px, 6vh, 80px) + var(--dusk-h) * 1.6);
+}
+.urge-grid { position: relative; z-index: 3; display: grid; gap: 32px; justify-items: start; }
+.urge-copy { display: grid; gap: 20px; justify-items: start; max-width: 30rem; }
+.eyebrow { color: var(--k-ink-2); font-size: 1.0625rem; font-weight: 750; letter-spacing: 0.01em; margin-bottom: -6px; }
+.urge h2 { color: var(--k-ink); font-size: clamp(2.25rem, 0.9rem + 4.6vw, 5.25rem); line-height: 0.98; letter-spacing: -0.04em; max-width: 11em; }
+.urge .card-slot { width: min(100%, 390px); }
+
+.wind { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.wind i {
+  position: absolute; left: 0; height: 2px; width: 180px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(to right, transparent, var(--wind) 40%, transparent); will-change: transform, opacity;
+}
+.wind i:nth-child(1) { top: 16%; width: 220px; } .wind i:nth-child(2) { top: 24%; width: 150px; } .wind i:nth-child(3) { top: 31%; width: 260px; }
+.wind i:nth-child(4) { top: 39%; width: 170px; } .wind i:nth-child(5) { top: 46%; width: 230px; } .wind i:nth-child(6) { top: 53%; width: 140px; }
+.wind i:nth-child(7) { top: 60%; width: 200px; } .wind i:nth-child(8) { top: 67%; width: 160px; }
+
+@media (max-width: 879px) {
+  .urge { padding-bottom: calc(var(--dusk-h) * 0.85 + 24px); }
+}
+
+/* the same valley rises at the bottom of golden hour */
+.dusk-land { position: absolute; left: 0; right: 0; bottom: -1px; height: var(--dusk-h); z-index: 2; pointer-events: none; }
+.dusk-ridges { display: block; width: 100%; height: 100%; overflow: visible; }
+.dr1 { fill: var(--dk1); }
+.dr2 { fill: var(--dk2); }
+.dr3 { fill: var(--dk3); }
+
+/* Wide screens with motion: the afternoon and golden hour are one pinned scene under one sky. The sun crosses left
+   to right while the app goes by and is down before the wind comes up. home.js sets .is-scene and moves everything;
+   the sun lives outside both sections so neither can clip its glow. */
+
+.aft-gold, .aft-dusk, .sky-sun { display: none; }
+.afternoon.is-scene { position: relative; height: 100svh; overflow-x: clip; background: var(--s-noon); }
+.is-scene .aft-gold, .is-scene .aft-dusk { display: block; position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; }
+.is-scene .aft-gold { background: var(--s-gold); }
+.is-scene .aft-dusk { background: linear-gradient(to bottom, var(--s-gold) 0%, var(--s-dusk0) 60%, var(--s-dusk1) 100%); }
+.is-scene .sky-sun {
+  --disc: 320px;
+  display: block; position: absolute; left: 0; top: 0; z-index: 1;
+  width: var(--disc); height: var(--disc); margin: calc(var(--disc) / -2) 0 0 calc(var(--disc) / -2);
+  pointer-events: none; opacity: 0; will-change: transform, opacity;
+}
+.sky-body { position: absolute; inset: 0; }
+.sky-halo { position: absolute; inset: -110%; border-radius: 50%; background: radial-gradient(circle, var(--sky-glow) 0%, var(--sky-halo) 26%, transparent 60%); }
+.sky-disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, var(--sun-core) 0 52%, var(--sun-edge) 100%); }
+.sky-gold { position: absolute; inset: 0; border-radius: 50%; opacity: 0; background: radial-gradient(circle at 50% 44%, var(--gold-core) 0%, var(--gold-mid) 55%, var(--gold-edge) 100%); }
+
+.is-scene .tour { position: absolute; inset: 0; z-index: 2; padding: 0; background: none; overflow: visible; }
+.is-scene .tour-track {
+  display: flex; align-items: center; gap: 0; height: 100%; width: max-content; max-width: none; margin: 0;
+  padding: 0 0 0 max(24px, calc((100vw - 1120px) / 2 + 24px)); will-change: transform;
+}
+.is-scene .tour-track::after { content: ""; flex: 0 0 12vw; }
+.is-scene .tour-intro { flex: 0 0 auto; width: min(52vw, 760px); padding-right: 6vw; }
+.is-scene .tour-item { flex: 0 0 auto; grid-template-columns: auto minmax(0, 21rem); padding-right: 10vw; }
+.is-scene .card-slot { width: clamp(330px, 46svh, 420px); }
+.is-scene .urge-copy { max-width: 40rem; }
+.is-scene .urge { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; padding: 0 0 calc(var(--dusk-h) * 0.8); background: none; overflow: visible; }
+
+/* Dusk into night: the sky after the sunset darkens and the first stars come out */
+
+.nightfall {
+  position: relative; overflow: hidden; height: clamp(300px, 56vh, 600px);
+  background: linear-gradient(to bottom, var(--s-dusk2) 0%, var(--s-dusk3) 30%, var(--s-night0) 64%, var(--s-night1) 100%);
+}
+.stars-dusk { -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 80%); mask-image: linear-gradient(to bottom, transparent 20%, #000 80%); }
+
+/* Late night: privacy. A slip of everything Seeding sends: every line is zero. Night in both themes */
+
+.privacy {
+  position: relative; overflow: hidden; color: var(--n-ink-2); --focus: var(--n-accent);
+  background: linear-gradient(to bottom, var(--s-night1), var(--s-night2) 40%);
+  padding: clamp(110px, 18vh, 200px) 0 clamp(72px, 12vh, 140px);
+}
+.privacy > .wrap { position: relative; z-index: 1; }
+.privacy a { color: var(--n-accent); }
+/* faint stars that fade in under the night's lights and out again where the ending's sky takes over */
+.stars-late { opacity: 0.5; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 25%, #000 60%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 25%, #000 60%, transparent 100%); }
+.ending-moon {
+  position: absolute; aspect-ratio: 1; border-radius: 50%;
+}
+.privacy h2 { color: var(--n-ink); font-size: clamp(2rem, 1rem + 2.6vw, 3.25rem); line-height: 1.04; letter-spacing: -0.03em; }
+
+.slip-stage { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 30rem); align-items: center; justify-content: space-between; gap: 48px 64px; }
+.slip-copy { display: grid; gap: 18px; align-content: start; }
+.slip {
+  margin: 0; padding: clamp(26px, 3.6vw, 40px); border-radius: 6px; rotate: 1.5deg;
+  background: #121A14; border: 1px solid var(--n-line); box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9);
+  color: var(--n-ink-2); font: 500 1rem/1.4 ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.slip figcaption {
+  display: grid; justify-items: center; gap: 8px; padding-bottom: 24px; text-align: center;
+  border-bottom: 1px dashed rgb(238 243 234 / 0.24); color: var(--n-ink-3); font-size: 0.8125rem; letter-spacing: 0.24em;
+}
+.slip figcaption span { font-size: 0.75rem; letter-spacing: 0.16em; }
+.slip dl { margin: 10px 0; }
+.slip dl div { display: grid; grid-template-columns: auto minmax(16px, 1fr) auto; align-items: end; gap: 10px; padding: 12px 0; }
+/* dotted leaders run from each item to its zero */
+.slip dl div::after { content: ""; grid-area: 1 / 2; margin-bottom: 0.3em; border-bottom: 2px dotted rgb(238 243 234 / 0.2); }
+.slip dt { grid-area: 1 / 1; }
+.slip dd { grid-area: 1 / 3; margin: 0; color: var(--n-ink); }
+.slip-total { display: flex; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px dashed rgb(238 243 234 / 0.24); color: var(--n-ink); font-size: 1.125rem; letter-spacing: 0.1em; }
+.slip-total span:last-child { color: var(--n-accent); }
+.slip-foot { margin-top: 28px; text-align: center; color: var(--n-ink-3); font-size: 0.75rem; letter-spacing: 0.2em; }
+@media (max-width: 879px) {
+  .slip-stage { grid-template-columns: minmax(0, 1fr); }
+  .slip { rotate: 0.8deg; }
+}
+
+/* Still night: questions, answered. Plain details elements, so every answer opens without the script */
+
+.faq {
+  position: relative; color: var(--n-ink-2); --focus: var(--n-accent);
+  background: var(--s-night2);
+  padding: clamp(40px, 8vh, 96px) 0 clamp(64px, 10vh, 120px);
+}
+.faq-grid { display: grid; gap: 28px 64px; }
+.faq h2 { color: var(--n-ink); font-size: clamp(2rem, 1rem + 2.6vw, 3.25rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 300; }
+.faq h2 b { display: block; font-weight: 900; color: var(--n-accent); }
+.faq-list { border-top: 1px solid var(--n-line); }
+.faq details { border-bottom: 1px solid var(--n-line); }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; padding: 14px 0;
+  list-style: none; cursor: pointer; color: var(--n-ink); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); font-weight: 800;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: ""; flex: 0 0 18px; height: 18px; transition: rotate 200ms;
+  background: linear-gradient(var(--n-accent), var(--n-accent)) center / 100% 2px no-repeat, linear-gradient(var(--n-accent), var(--n-accent)) center / 2px 100% no-repeat;
+}
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { padding: 0 48px 22px 0; }
+@media (min-width: 880px) {
+  .faq-grid { grid-template-columns: 5fr 7fr; align-items: start; }
+}
+
+/* Night: you, then five thousand more, just before the ending. Tap the sky and the lights answer */
+
+.night {
+  position: relative; overflow: hidden; color: var(--n-ink-2); --focus: var(--n-accent);
+  background: var(--s-night2);
+}
+.lights { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.night-inner {
+  position: relative; z-index: 1; min-height: 100svh;
+  display: grid; align-content: center; justify-items: center; text-align: center;
+  padding-top: 56px; padding-bottom: 56px;
+}
+.count-block { display: grid; justify-items: center; }
+.you { position: relative; display: inline-grid; justify-items: center; gap: 6px; font-size: 0.9375rem; font-weight: 700; color: var(--n-accent); }
+.you::before {
+  content: ""; position: absolute; left: 50%; top: 15px; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(143 208 158 / 0.36), transparent 64%);
+  animation: you-breathe 10s ease-in-out infinite;
+}
+/* a point of light, not a drawn star: a white core, a soft glow and thin rays that fade out, like the night's brightest lights */
+.you-star { position: relative; width: 64px; height: 64px; margin: -17px 0; overflow: visible; animation: you-breathe 10s ease-in-out infinite; }
+/* the app's breath: 4 s in, 6 s out */
+@keyframes you-breathe { 0%, 100% { transform: scale(0.9); } 40% { transform: scale(1.1); } }
+.count { display: grid; justify-items: center; margin-top: clamp(14px, 3vh, 28px); }
+.count-num { display: inline-flex; align-items: flex-start; }
+.count-n { color: var(--n-ink); font-size: clamp(4.5rem, 1rem + 14vw, 12.5rem); font-weight: 250; line-height: 0.88; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.count-plus { color: var(--n-accent); font-size: clamp(2.6rem, 0.6rem + 8vw, 7rem); font-weight: 300; line-height: 1; margin: 0.06em 0 0 0.04em; }
+.count-sub { margin-top: 10px; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4rem); font-weight: 650; }
+.alone { margin-top: clamp(14px, 3vh, 26px); color: var(--n-accent); font-size: clamp(1.75rem, 1rem + 2.6vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; }
+
+/* The ending: the camera settles back in the valley from the dawn, at night. The footer is the ground */
+
+.ending {
+  --land-e: clamp(190px, 34vh, 380px);
+  position: relative; overflow: hidden; color: var(--n-ink-2); --focus: var(--n-accent);
+  min-height: max(100svh, 620px); display: grid; align-content: center;
+  background: linear-gradient(to bottom, var(--s-night2) 0%, var(--s-night2) 30%, var(--e-horizon) 80%);
+}
+/* fades in from the top edge, where the night's lights have thinned out, so the two skies meet without a seam */
+.ending-stars { opacity: 0.6; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, transparent 68%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, transparent 68%); }
+/* on the right, where the sun went down */
+.ending-moon { display: block; right: 14%; top: 18%; width: clamp(34px, 3.6vw, 52px); }
+.ending-copy {
+  position: relative; z-index: 2; display: grid; justify-items: center; gap: 16px; text-align: center;
+  padding-top: clamp(72px, 12vh, 140px); padding-bottom: calc(var(--land-e) * 0.8);
+}
+.ending h2 { color: var(--n-ink); font-size: clamp(2rem, 1rem + 3vw, 3.5rem); line-height: 1.04; letter-spacing: -0.03em; }
+.ending-copy p { max-width: 34rem; }
+.ending-copy .actions { justify-content: center; margin-top: 10px; }
+.ending .btn { background: var(--n-btn); color: var(--n-btn-ink); }
+.coffee { color: var(--n-accent); font-weight: 650; }
+.ending-land { position: absolute; left: 0; right: 0; bottom: 0; height: var(--land-e); z-index: 1; pointer-events: none; }
+.ending-land svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.e1 { fill: var(--e1); }
+.e2 { fill: var(--e2); } .e3 { fill: var(--e3); } .e4 { fill: var(--e4); } .e5 { fill: var(--e5); }
+
+.ending-foot { position: relative; z-index: 2; margin-top: 0; border-top: 0; background: var(--e5); } /* above the hills' rim */
+.ending-foot .wrap { justify-content: center; text-align: center; padding-top: 6px; padding-bottom: 36px; color: var(--n-ink-3); }
+.ending-foot .note { flex-basis: auto; }
+.ending-foot a { color: var(--n-ink-2); }
+
+/* Phones: the end of the page is the words, a low band of hills and a compact footer (it was a full screen of hills
+   plus three spread-out lines); the dusk and the gap above the privacy slip are shorter too. The button and the coffee
+   link get a line each, and the hills start below them. The section clips only its sides, so the moon's glow fades out
+   over the night above instead of being cut off in a box. */
+@media (max-width: 879px) {
+  .nightfall { height: clamp(200px, 30vh, 300px); }
+  .privacy { padding-top: clamp(64px, 9vh, 110px); }
+  .ending { min-height: 0; --land-e: clamp(100px, 16vh, 150px); overflow: visible; overflow-x: clip; }
+  .ending-moon { top: clamp(14px, 3vh, 26px); right: 10%; }
+  .ending-copy { padding-top: clamp(72px, 10vh, 100px); padding-bottom: calc(var(--land-e) * 0.91 + 20px); }
+  .ending-copy .actions { flex-direction: column; gap: 16px; }
+  .ending-foot .wrap { gap: 4px 18px; padding-top: 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); font-size: 0.875rem; line-height: 1.5; }
+  .ending-foot .wrap > span:first-child, .ending-foot .note { order: 1; font-size: 0.8125rem; color: var(--n-ink-3); }
+  .ending-foot .wrap > span:first-child { margin-top: 6px; }
+}
+
+.home :focus-visible { outline-color: var(--focus, var(--primary)); }
+
+/* Scenes that hold still while the page scrolls on: home.js wraps each in a taller .hold track and the scene sticks
+   inside it, so the browser keeps it in place itself. The track's colour fills the strip a held scene leaves under it
+   while a phone's address bar is hidden. */
+.hold { position: relative; }
+.hold > .is-held { position: sticky; }
+.hold-hero { background: var(--r5); }
+.hold-afternoon { background: var(--s-noon); }
+.hold-night { background: var(--s-night2); }
+/* phones (anything home.js doesn't call wide) skip the noon veil, so the bottom of the valley fades into the
+   noon colour the next scene starts on */
+@media (max-width: 879px), (max-height: 559px) {
+  .motion .hero::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 3; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--s-noon));
+  }
+}
+
+/* Intro: hidden until GSAP takes over, shown anyway after 3.5 s in case the script never runs */
+.motion [data-intro] { visibility: hidden; animation: intro-safety 0s 3.5s forwards; }
+@keyframes intro-safety { to { visibility: visible; } }
+/* The fades that need no script run in CSS, so the first paint is already their starting frame (no snap on reload) */
+.motion .predawn { animation: predawn-lift 2.8s cubic-bezier(0.45, 0, 0.55, 1) both; }
+.motion .hero-sky .stars { animation: fade-in 2.4s 0.2s ease-in-out backwards; }
+.motion .home-header { animation: fade-in 1s 1.4s ease-out backwards; }
+@keyframes predawn-lift { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .you::before, .you-star { animation: none; }
+}
+
+/* App components: drawn from the app's own cards and tokens, standing in for screenshots */
+
+.ui-card {
+  width: 100%; max-width: 390px; padding: 22px; border-radius: 24px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--body);
+  font-size: 15px; line-height: 1.35; text-align: left;
+  box-shadow: 0 1px 2px rgb(27 36 24 / 0.05), 0 30px 60px -32px rgb(27 36 24 / 0.42);
+}
+.ui-card b { font-weight: 800; }
+.ui-card p { margin: 0; }
+
+.timer-card { background: var(--bloom-tint); }
+.tc-stage { color: var(--fg); font-size: 23px; font-weight: 800; letter-spacing: -0.01em; }
+.tc-line { margin-top: 4px; color: var(--primary-ink); font-size: 14px; }
+.tc-clock { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: start; margin-top: 18px; text-align: center; }
+.tc-clock b { display: block; color: var(--fg); font-size: clamp(28px, 2.4vw, 36px); line-height: 1; font-variant-numeric: tabular-nums; }
+.tc-clock div:first-child b { color: var(--primary-ink); }
+.tc-clock span { display: block; margin-top: 7px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.tc-clock i { width: 4px; height: 14px; margin-top: 9px; background: radial-gradient(circle, var(--faint) 0 1.7px, transparent 2.2px) 0 0 / 4px 7px repeat-y; }
+.tc-path { position: relative; list-style: none; display: flex; justify-content: space-between; margin: 20px 0 0; padding: 0; }
+.tc-path::before { content: ""; position: absolute; left: 10%; right: 10%; top: 15px; height: 2px; background: linear-gradient(to right, var(--primary) 50%, var(--border) 50%); }
+.tc-path li { position: relative; z-index: 1; width: 20%; display: grid; justify-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.tc-path span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); }
+.tc-path img { display: block; width: 26px; height: 26px; }
+.tc-path .is-later img { opacity: 0.35; }
+.tc-path .is-done span { border-color: var(--primary); }
+.tc-path .is-now { color: var(--primary-ink); font-weight: 800; }
+.tc-path .is-now span { width: 40px; height: 40px; margin-top: -4px; border: 2px solid var(--primary); box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 16%, transparent); }
+.tc-path .is-now img { width: 32px; height: 32px; }
+.tc-next { margin-top: 16px; text-align: center; font-size: 14px; }
+.tc-next b { color: var(--primary-ink); }
+
+.wave-card { padding-bottom: 18px; }
+.wc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wc-title { color: var(--fg); font-size: 18px; font-weight: 800; }
+.wc-time { color: var(--fg); font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.wc-sub { margin-top: 4px; font-size: 14px; }
+.wc-curve { display: block; width: 100%; height: auto; margin-top: 14px; overflow: visible; }
+.wc-track { fill: none; stroke: var(--border); stroke-width: 3; stroke-linecap: round; }
+.wc-done { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; }
+.wc-dot { fill: var(--primary); }
+.wc-won {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary-ink); font-size: 14px; font-weight: 800;
+  transition: opacity 300ms, translate 300ms;
+}
+.wc-won span { font-family: var(--emoji); }
+.wc-won.is-off { opacity: 0; translate: 0 6px; }
+
+.hc-garden { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.hc-garden li {
+  display: grid; grid-template-rows: 112px auto auto; justify-items: center; padding-bottom: 6px;
+  color: var(--muted); font-size: 11.5px; border-radius: 12px 12px 0 0;
+  background: linear-gradient(var(--border), var(--border)) 0 112px / 100% 2px no-repeat;
+}
+/* each plant is its stage art on a stem, as in the app's garden */
+.hc-garden li span { align-self: end; display: flex; flex-direction: column; align-items: center; }
+.hc-garden img { position: relative; z-index: 1; display: block; width: 24px; height: 24px; margin-bottom: -2px; border-radius: 50%; }
+.hc-garden i { display: block; width: 3px; height: calc(var(--h) * 1.75px); border-radius: 2px; background: var(--primary); transform-origin: 50% 100%; }
+.hc-garden b { margin-top: 7px; color: var(--fg); font-size: 13px; }
+.hc-garden .is-now { background-color: var(--primary-soft); color: var(--primary-ink); font-weight: 700; }
+.hc-garden .is-now i { background: repeating-linear-gradient(to top, var(--primary) 0 5px, transparent 5px 9px); }
+/* the current streak is also the best one: the app rings the best plant in gold */
+.hc-garden .is-now img { box-shadow: 0 0 0 2px #E6BE5E; }
+.hc-garden .is-now b { color: var(--primary-ink); }
+.hc-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 18px; font-size: 14px; }
+.hc-head p:first-child { color: var(--fg); font-weight: 800; }
+.hc-head p:last-child { color: var(--muted); }
+.hc-grid { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 3px; margin-top: 12px; }
+.hc-grid i { aspect-ratio: 1; border-radius: 3px; background: var(--hm0); }
+.hc-grid .l1 { background: var(--hm1); } .hc-grid .l2 { background: var(--hm2); } .hc-grid .l3 { background: var(--hm3); } .hc-grid .l4 { background: var(--hm4); }
+.hc-grid .rel { background: transparent; box-shadow: inset 0 0 0 1.5px var(--relapse); }
+.hc-grid .later { visibility: hidden; }
+.hc-legend { display: flex; align-items: center; gap: 4px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.hc-legend i { width: 11px; height: 11px; border-radius: 3px; }
+.hc-legend .l1 { background: var(--hm1); } .hc-legend .l2 { background: var(--hm2); } .hc-legend .l3 { background: var(--hm3); } .hc-legend .l4 { background: var(--hm4); }
+.hc-legend > span:first-child { margin-right: 2px; }
+.hc-legend > i + span { margin-left: 2px; }
+.hc-rel { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
+.hc-rel i { box-shadow: inset 0 0 0 1.5px var(--relapse); }
+
+.ic-title { color: var(--fg); font-size: 15px; font-weight: 800; }
+.ic-week { list-style: none; margin: 10px 0 20px; padding: 0; height: 118px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.ic-week li { display: grid; justify-items: center; align-content: end; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.ic-week b { font-size: 11px; font-weight: 700; }
+.ic-week i { width: 100%; height: calc(var(--v) * 34px + 3px); border-radius: 999px 999px 5px 5px; background: var(--amber-bar); transform-origin: 50% 100%; }
+.ic-week .is-peak { color: var(--fg); }
+.ic-week .is-peak i { background: var(--relapse); }
+.ic-tod { list-style: none; margin: 4px 0 0; padding: 0; }
+.ic-tod li { display: grid; grid-template-columns: 6.4em minmax(0, 1fr) 1.2em; align-items: center; gap: 12px; margin-top: 10px; color: var(--fg); font-size: 13.5px; font-weight: 700; }
+.ic-tod small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+.ic-tod i { position: relative; height: 12px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+.ic-tod i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 20%); border-radius: inherit; background: var(--amber-bar); transform-origin: 0 50%; scale: var(--grow, 1) 1; }
+.ic-tod b { text-align: right; color: var(--muted); }
+.ic-tod .is-peak { color: var(--relapse-ink); }
+.ic-tod .is-peak i::after { background: var(--relapse); }
+.ic-tod .is-peak b { color: var(--relapse-ink); }
+.ic-call { margin-top: 26px; padding: 12px 14px; border-radius: 14px; background: var(--relapse-soft); color: var(--relapse-ink); font-size: 13.5px; }
+
+/* ---------- 2.2.0's paper pieces (#131, 30 Nov) ----------
+   Drawn from the app's own geometry by kept-apks/runs-2026-11-30/live-site-paper (gen.ts + splice.py): torn-paper
+   ridges and the wobbly paper sun (paperShapes), the sea (seaGeometry) and its boat (tideGeometry).
+   A paper piece is a cut-out: a flat shadow under it, a pale core peeking at its top left, its colour on top. Cards
+   are lifted (a second sheet and a shadow) and stitched (a dashed thread just inside the edge), like PaperCard. */
+@font-face { font-family: "Shantell"; font-weight: 500; font-display: swap; src: url("assets/fonts/shantell-500.woff2") format("woff2"); }
+.home {
+  --paper-core: #FFFDF7; --paper-shadow: rgb(74 56 38 / 0.24); --sun-paper: #F2B85C;
+  --stitch: rgb(58 125 76 / 0.5); --lift-sheet: #D4E1CB; --lift-shadow: rgb(27 36 24 / 0.16);
+  /* the sea at golden hour: the app's water warmed by the sunset; the last swell is the colour the nightfall starts on */
+  --sea0: #E6D6CC; --sea1: #D8C0BC; --sea2: #C7A9AE; --sea3: #B693A2; --sea4: var(--s-dusk2); --sea-shadow: rgb(74 40 52 / 0.22);
+  --boat-sail: #F5E3BA; --boat-hull: #E8CF9C; --boat-fold: #DBBC80; --boat-line: #A8874F;
+  --hand: "Shantell", "Comic Sans MS", cursive;
+}
+:root[data-theme="dark"] .home {
+  --paper-core: rgb(214 226 236 / 0.2); --paper-shadow: rgb(0 0 0 / 0.45); --sun-paper: #EADFC2;
+  --stitch: rgb(127 196 143 / 0.3); --lift-sheet: #1F2B21; --lift-shadow: rgb(0 0 0 / 0.5);
+  --sea0: #34405A; --sea1: #2D374E; --sea2: #262F43; --sea3: #1F2739; --sea-shadow: rgb(0 0 0 / 0.4);
+  --boat-sail: #E6CF9F; --boat-hull: #D6BB84; --boat-fold: #C2A46A; --boat-line: #7E6640;
+}
+
+/* the paper sun (the moon in dark) and the ending's moon */
+.paper-disc { display: block; width: 100%; height: 100%; overflow: visible; }
+.pd-sh { fill: var(--paper-shadow); } .pd-co { fill: var(--paper-core); } .pd-fill { fill: var(--sun-paper); }
+.ending-moon .pd-fill { fill: #EADFC2; } .ending-moon .pd-co { fill: rgb(214 226 236 / 0.2); } .ending-moon .pd-sh { fill: rgb(0 0 0 / 0.45); }
+
+/* stitched, lifted paper cards */
+.ui-card {
+  position: relative; border: 0; border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--lift-sheet), 6px 8px 0 var(--lift-shadow), 0 30px 60px -32px rgb(27 36 24 / 0.35);
+}
+.ui-card::before { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch); border-radius: 14px; pointer-events: none; }
+.timer-card { padding-top: 26px; }
+.tc-clock { margin-top: 0; }
+.tc-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+
+/* golden hour's sea, rising out of the valley; the real Ride the wave screen stands in it */
+.sea { position: absolute; left: 0; right: 0; top: 25%; bottom: 0; overflow-x: clip; }
+.sea-l { position: absolute; left: 0; top: 0; height: calc(var(--dusk-h) * 1.4); will-change: transform; }
+.sea-sh { fill: var(--sea-shadow); }
+.sea-0 .sea-f { fill: var(--sea0); } .sea-1 .sea-f { fill: var(--sea1); } .sea-2 .sea-f { fill: var(--sea2); }
+.sea-3 .sea-f { fill: var(--sea3); } .sea-4 .sea-f { fill: var(--sea4); }
+.boat { position: absolute; left: clamp(16px, 9vw, 170px); top: calc(var(--dusk-h) * 0.233 + 2px); width: clamp(84px, 8vw, 120px); translate: 0 -91%; }
+.boat-art { display: block; width: 100%; overflow: visible; transform-origin: 50% 90%; }
+.b-sh { fill: var(--sea-shadow); } .b-sail { fill: var(--boat-sail); } .b-fold { fill: var(--boat-fold); } .b-hull { fill: var(--boat-hull); }
+.b-lines { fill: none; stroke: var(--boat-line); stroke-opacity: 0.55; stroke-width: 0.45; }
+@media (max-width: 879px) {
+  .boat { left: 4%; }
+}
+
+
+/* motion: the water sliding, the boat bobbing. None of it with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sea-l { animation: sea-slide var(--dur) linear infinite; }
+  .boat-art { animation: boat-bob 5s ease-in-out infinite; }
+}
+@keyframes sea-slide { to { transform: translateX(calc(-1 * var(--p))); } }
+@keyframes boat-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(6px) rotate(3deg); } }
+/* the glow hugs the paper disc itself */
+.sun .paper-disc { filter: drop-shadow(0 0 34px var(--sun-glow)); }
+.ending-moon .paper-disc { filter: drop-shadow(0 0 22px rgb(243 238 220 / 0.3)); }
+
+/* ---------- the paper touch: grain, sewn stitches, stacked sheets, tape, a tilt, buttons that press down ---------- */
+.home { --grain: url("assets/paper-grain.png"); --stitch-shadow: rgb(27 36 24 / 0.2); }
+:root[data-theme="dark"] .home { --stitch-shadow: rgb(0 0 0 / 0.55); }
+/* a fine fibre grain over the whole page, held still while the scenes move under it */
+.home::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none; background: var(--grain); opacity: 0.45; }
+:root[data-theme="dark"] .home::after { opacity: 0.35; }
+/* and a second, finer grain in the paper of every card, so a card reads as its own sheet */
+.ui-card, .qa, .bubble, .lock-card { background-image: var(--grain); background-size: 110px; }
+/* the thread sits on the paper: a darker shadow a pixel beside each stitch, then the stitch */
+.ui-card::before { border-color: var(--stitch-shadow); translate: 1px 1px; }
+.ui-card::after { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch); border-radius: 14px; pointer-events: none; }
+/* one card lies a little askew, like a sheet put down by hand */
+.ins-card { rotate: -1.2deg; }
+/* the Play buttons sit on a sheet and press down onto it */
+.home .btn { box-shadow: 3px 3px 0 color-mix(in srgb, var(--d-btn) 66%, #000), 5px 7px 0 var(--lift-shadow); transition: translate 0.1s, box-shadow 0.1s; }
+.ending .btn { box-shadow: 3px 3px 0 color-mix(in srgb, var(--n-btn) 58%, #000), 5px 7px 0 rgb(0 0 0 / 0.5); }
+.home .btn:active { translate: 3px 3px; box-shadow: 0 0 0 transparent, 2px 4px 0 var(--lift-shadow); }
+/* the night's hills keep a night rim whichever theme the page is in */
+.ending-land .rco { fill: rgb(214 226 236 / 0.16); } .ending-land .rsh { fill: rgb(0 0 0 / 0.45); }
+
+/* ---------- round 1 (30 Nov, the user's notes) ---------- */
+@font-face { font-family: "Fraunces"; font-weight: 800; font-display: swap; src: url("assets/fonts/fraunces-800-digits.woff2") format("woff2"); }
+/* the app's own palette inside its components (palette.ts Meadow light / dark moss), so they match the app */
+.home .ui-card {
+  --surface: #FAF8EC; --subtle: #D5E0BE; --border: #BFCDA6; --fg: #26301F; --body: #343F2C; --muted: #55614A;
+  --primary: #4F8A47; --primary-ink: #33622D; --primary-soft: #DFE6D2; --on-primary: #FFFDF4;
+  --app-sheet: #B9D0A0; --app-deep: #3A6D35; --app-stitch: #729E65; --app-shadow: rgb(52 66 36 / 0.28);
+  --card-thread: #BFCDA6; --gold-soft: #F1E6C9; --gold-ink: #7A5A14;
+}
+:root[data-theme="dark"] .home .ui-card, .home .lock-card {
+  --surface: #242B20; --subtle: #33402B; --border: #3D4A35; --fg: #E6EDDC; --body: #D2DBC7; --muted: #A3B095;
+  --primary: #86BF74; --primary-ink: #A6D594; --primary-soft: #34432D; --on-primary: #10190C;
+  --app-sheet: #3A5233; --app-deep: #5F9452; --app-stitch: #5E8150; --app-shadow: rgb(0 0 0 / 0.6);
+  --card-thread: #46603B; --gold-soft: #47452B; --gold-ink: #E6BE5E;
+}
+.ui-card { box-shadow: 4px 4px 0 var(--app-sheet), 6px 8px 0 var(--app-shadow); }
+.ui-card::after { border-color: var(--card-thread); }
+.timer-card { background-color: var(--surface); }
+
+/* Log a win / Log Relapse: Home's two PaperButtons (stack layout). The sheet and the flat shadow stay put under
+   the button (PaperLift); the button is the top sheet and presses 3 px onto the sheet (usePaperPress) */
+.tc-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; align-items: start; }
+.qa-lift { position: relative; display: block; border-radius: 18px; }
+.qa-lift::before { content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; box-shadow: 4px 4px 0 var(--qa-sheet), 6px 8px 0 var(--app-shadow); }
+.qa-win { --qa-sheet: var(--app-deep); }
+.qa-slip { --qa-sheet: var(--app-sheet); }
+.qa {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%;
+  padding: 17px 10px 15px; border: 0; border-radius: 18px; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: translate 0.1s;
+}
+.qa-win .qa { background: var(--primary); color: var(--on-primary); }
+.qa-slip .qa { background: var(--subtle); color: var(--fg); }
+/* only the secondary button is stitched: the app's Stitch, 2.3 wide, 5 in */
+.qa-slip .qa::after { content: ""; position: absolute; inset: 5px; border: 2.3px dashed var(--app-stitch); border-radius: 14px; pointer-events: none; }
+.qa:active, .qa.is-pressed { translate: 3px 3px; }
+.qa-ico { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 5px; }
+.qa-ico svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ico-sprout { width: 39px; height: 39px; stroke: var(--on-primary); stroke-width: 2; }
+.ico-rotate { width: 34px; height: 34px; stroke: var(--primary-ink); stroke-width: 2.6; }
+.qa b { font-size: 16px; line-height: 21px; font-weight: 800; }
+.qa small { font-size: 12.5px; line-height: 16px; font-weight: 500; opacity: 0.85; }
+
+/* the insights card: room between the time of day and the line under it */
+.ui-card .ic-title { margin-bottom: 4px; }
+.ui-card .ic-week { margin-bottom: 26px; }
+.ui-card .ic-tod li { margin-top: 12px; }
+.ui-card .ic-call { margin-top: 28px; }
+
+/* History's look: the List / Garden / Calendar switch, then Your garden (plants on day stakes) */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: var(--subtle); box-shadow: inset 0 1.3px 0 var(--app-shadow); }
+.seg span { padding: 7px 0; border-radius: 14px; text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); }
+.seg .is-on { background: var(--surface); color: var(--fg); box-shadow: 2px 2px 0 var(--app-sheet); }
+.yg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 0 6px; }
+.yg-head p:first-child { color: var(--fg); font-size: 16px; font-weight: 800; }
+.yg-head p:last-child { color: var(--muted); font-size: 12px; font-weight: 700; }
+.yg-bed { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.yg-bed::before { content: ""; position: absolute; left: -4px; right: -4px; top: 58px; height: 10px; border-radius: 5px; background: #B48A5E; box-shadow: 0 2px 0 var(--app-shadow); }
+:root[data-theme="dark"] .yg-bed::before { background: #5E4532; }
+.yg-bed li { position: relative; display: grid; justify-items: center; gap: 3px; }
+.yg-plant { display: block; width: 64px; height: 64px; margin-bottom: -2px; }
+.yg-plant img { display: block; width: 100%; height: 100%; }
+:root[data-theme="dark"] .yg-plant .is-l, :root:not([data-theme="dark"]) .yg-plant .is-d { display: none; }
+.yg-stake { padding: 1px 5px; border-radius: 3px; font: 700 12px/16px var(--hand); background: var(--surface); color: var(--fg); box-shadow: 1px 1px 0 var(--app-shadow); }
+.is-best .yg-stake { background: var(--gold-soft); color: var(--gold-ink); }
+.is-now .yg-stake { background: var(--primary); color: var(--on-primary); }
+.yg-bed small { color: var(--muted); font-size: 11px; font-weight: 700; }
+.heat-card .hc-head { margin-top: 14px; }
+
+/* the afternoon's disc is a paper cut-out too (no craters, no blur); the sunset's warmth is a second paper disc */
+.sky-disc, .sky-gold { background: none; }
+.sky-gold .pd-sh, .sky-gold .pd-co { display: none; }
+.sky-gold .pd-fill { fill: var(--gold-edge); }
+.sky-halo { opacity: 0.6; }
+/* where the heading lies on the moon its letters turn dark: above the tour, a box the size of the heading shows only
+   the moon's paper and a copy of the heading in dark ink, clipped to the moon's outline (home.js lines them up) */
+.sky-ink { display: none; }
+:root[data-theme="dark"] .is-scene .sky-ink { display: block; position: absolute; left: 0; top: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.ink-disc { position: absolute; left: 0; top: 0; clip-path: url(#disc-clip); background: var(--sun-paper); }
+.moon-h2 { position: absolute; left: 0; top: 0; margin: 0; color: #26301F; }
+
+/* the app's Ride the wave countdown and its words; since round 2 they sit on the moon (round2.css) */
+.ride-time { position: relative; font: 800 calc(var(--disc) * 0.25)/1 "Fraunces", Georgia, serif; color: #26301F; font-variant-numeric: tabular-nums; }
+.ride-word { margin: 0; font: 500 17px/23px var(--hand); color: var(--k-ink); }
+@media (min-width: 880px) {
+  .urge-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 48px; }
+}
+
+/* privacy: the App lock as a paper card in the app's dark moss (always night here) */
+.lock-card {
+  position: relative; justify-self: center; width: min(100%, 380px); padding: 26px 24px 22px; border-radius: 18px; rotate: 1.5deg;
+  background-color: var(--surface); color: var(--body); box-shadow: 4px 4px 0 var(--app-sheet), 6px 8px 0 var(--app-shadow);
+}
+.lock-card::before { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch-shadow); border-radius: 14px; translate: 1px 1px; pointer-events: none; }
+.lock-card::after { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--card-thread); border-radius: 14px; pointer-events: none; }
+/* washi tape (Tape.tsx: the dark tape with its pale stripes) */
+.lock-card .tape { position: absolute; z-index: 1; left: 50%; top: -10px; width: 72px; height: 20px; margin-left: -36px; rotate: -4deg;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 5px, transparent 5px 10px), rgb(196 112 100 / 0.62); }
+.lc-head { display: flex; align-items: center; gap: 14px; }
+.lc-ico { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 25px; background: var(--primary-soft); }
+.lc-ico svg { width: 24px; height: 24px; fill: none; stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lc-name { flex: 1; min-width: 0; }
+.lc-title { margin: 0; color: var(--fg); font-size: 16px; line-height: 21px; font-weight: 800; }
+.lc-sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 18px; }
+.lc-switch { position: relative; flex: none; width: 50px; height: 30px; border-radius: 15px; background: var(--subtle); box-shadow: inset 0 0 0 2px var(--border); transition: background 0.3s; }
+.lc-switch i { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #E6EDDC; box-shadow: 1px 2px 0 rgb(0 0 0 / 0.45); transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.lc-switch.is-on { background: var(--primary); box-shadow: none; }
+.lc-switch.is-on i { translate: 20px 0; }
+.lc-line { margin: 18px 0 0; padding-top: 14px; border-top: 2px dashed var(--border); font-size: 15px; line-height: 1.45; }
+.lc-link { display: inline-block; margin-top: 12px; color: var(--primary-ink); font: 500 15px var(--hand); }
+/* ---------- round 2 (1 Dec, the user's notes): golden hour into dusk, the moon breathes, one urge passes ----------
+   The urge has its own sky over golden hour: the light dims a little while the urge peaks, then dusk with the first
+   stars. A few paper clouds drift in along the top (never over the words or the moon) and the paper sea rolls in low
+   swells that the boat rides. Without the script (and with reduced motion) the section rests on the calm end: dusk,
+   stars, no clouds, a still sea. home.js (Story) scrubs it all with the scroll. No Honey on the site. */
+.art-defs { position: absolute; width: 0; height: 0; }
+.home {
+  --cloud: #E3C9C1; --moon-paper: #F2E9D3;
+  --storm: linear-gradient(to bottom, #B4A2AE 0%, #C2A7AC 55%, rgb(194 167 172 / 0) 100%);
+  --dusk-night: linear-gradient(to bottom, #A98EAC 0%, #C29BAA 30%, #D2A0A2 62%, #D8918A 100%);
+}
+:root[data-theme="dark"] .home {
+  --cloud: #2F384F; --moon-paper: #EADFC2;
+  --storm: linear-gradient(to bottom, #262D3F 0%, #242B3C 55%, rgb(36 43 60 / 0) 100%);
+  --dusk-night: linear-gradient(to bottom, #0C111B 0%, #121826 40%, #1A2032 75%, #20273A 100%);
+}
+.urge-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.us-storm, .us-night { position: absolute; inset: 0; }
+.us-storm { background: var(--storm); opacity: 0; }
+.us-night { background: var(--dusk-night); }
+/* in the page's flow the dusk comes down from just under the section's top, so it meets the golden afternoon above
+   without an edge; in the held scene it fills the whole sky */
+.afternoon:not(.is-scene) .us-night, .afternoon:not(.is-scene) .us-storm { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%); mask-image: linear-gradient(to bottom, transparent 0, #000 24%); }
+.us-stars { -webkit-mask-image: linear-gradient(to bottom, transparent 2%, #000 22%, #000 46%, transparent 70%); mask-image: linear-gradient(to bottom, transparent 2%, #000 22%, #000 46%, transparent 70%); }
+:root:not([data-theme="dark"]) .us-stars { filter: brightness(1.2); }
+
+/* paper clouds: cut-outs like the hills (a flat shadow, a pale core peeking at the top left, the colour on top).
+   Three, spread along the top of the sky, above the words and the moon */
+.cloud { position: absolute; opacity: 0; will-change: transform, opacity; }
+.cloud svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cl-sh { fill: var(--paper-shadow); } .cl-co { fill: var(--paper-core); } .cl-f { fill: var(--cloud); }
+.urge-sky .c1 { left: 2%; top: 3%; width: clamp(150px, 20vw, 340px); }
+.urge-sky .c2 { left: 34%; top: 1%; width: clamp(110px, 12vw, 220px); }
+.urge-sky .c3 { left: 70%; top: 4%; width: clamp(140px, 17vw, 300px); }
+/* in the held scene the words sit lower, so the clouds can too */
+.is-scene .urge-sky .c1 { top: 6%; } .is-scene .urge-sky .c2 { top: 3%; } .is-scene .urge-sky .c3 { top: 8%; }
+@media (max-width: 879px) {
+  .urge-sky .c1 { left: -6%; top: -1%; width: 42vw; }
+  .urge-sky .c2 { display: none; }
+  .urge-sky .c3 { left: 62%; top: 1%; width: 36vw; }
+}
+
+/* the moon is Ride the wave's circle: it carries the countdown and breathes (4 s in, 6 s out), its words under it */
+.urge-copy { position: relative; z-index: 1; }
+.urge-side { --mt: clamp(176px, 16vw, 250px); position: relative; isolation: isolate; display: grid; justify-items: center; gap: 8px; }
+.moon-timer { display: grid; justify-items: center; gap: 6px; }
+.mt-body { position: relative; width: var(--mt); aspect-ratio: 1; display: grid; place-items: center; }
+.mt-halo { position: absolute; inset: -110%; border-radius: 50%; opacity: 0.6; pointer-events: none; background: radial-gradient(circle, var(--sky-glow) 0%, var(--sky-halo) 26%, transparent 60%); }
+.mt-disc { position: absolute; inset: 0; will-change: scale; }
+.mt-disc .pd-fill { fill: var(--gold-edge); }
+.pd-night { fill: var(--moon-paper); }
+/* the paper disc fills about three quarters of its box, a touch left of centre; the digits sit on it */
+.mt-time { --disc: var(--mt); position: relative; z-index: 1; font-size: calc(var(--mt) * 0.18); margin-left: -6%; }
+/* the afternoon's disc carries the same countdown as it comes down into the moon's place */
+.sky-time { display: none; }
+.is-scene .sky-time { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding-right: 6%; opacity: 0; font-size: calc(var(--disc) * 0.18); }
+.mt-word { min-height: 23px; margin-left: -6%; }
+@media (min-width: 880px) {
+  .urge-grid { grid-template-columns: minmax(0, 40rem) minmax(300px, 1fr); }
+}
+@media (max-width: 879px) {
+  .urge-side { --mt: clamp(150px, 42vw, 200px); justify-self: center; margin-top: 8px; }
+}
+
+/* the held scene: the urge sits in place under the afternoon; the scene fades it in, so it lets clicks through to
+   the tour until it's there */
+.is-scene .urge { pointer-events: none; }
+
+/* the boat: a little bigger, and empty */
+.boat { width: clamp(88px, 10vw, 150px); transform-origin: 50% 88%; }
+.swell { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; }
+.sw-sh { fill: var(--sea-shadow); } .sw-co { fill: var(--paper-core); opacity: 0.7; } .sw-f { fill: var(--sea2); }
+@media (max-width: 879px) { .boat { left: 6%; } }
+/* ---------- round 3 (1 Dec): the app's Weekly Pattern card (WeeklyPatternChart, ChartCard, TimeOfDayBars,
+   InsightCallout), with the app's own colours (constants/palette.ts) and the chart's amber (CHART_INK.amber, the
+   brighter one in both themes); soft bars are that amber 30% / 32% on the card, as inkOnCard mixes them ---------- */
+@font-face { font-family: "Fraunces Title"; font-weight: 800; font-display: swap; src: url("assets/fonts/fraunces-800-title.woff2") format("woff2"); }
+.ins-card {
+  --wp-fg: #26301F; --wp-muted: #55614A; --wp-subtle: #D5E0BE; --wp-border: #BFCDA6;
+  --wp-amber: #E0A548; --wp-soft: #F2DFBB; --wp-soft2: #F2DDB8; --wp-ink: #94641A; --wp-warm: #EBE2CD;
+  --wp-shadow: rgb(74 56 38 / 0.24);
+}
+:root[data-theme="dark"] .ins-card {
+  --wp-fg: #E6EDDC; --wp-muted: #A3B095; --wp-subtle: #33402B; --wp-border: #3D4A35;
+  --wp-soft: #5C502C; --wp-soft2: #60522D; --wp-ink: #E0A548; --wp-warm: #403D26;
+  --wp-shadow: rgb(0 0 0 / 0.45);
+}
+.ins-card svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+/* the head: a Fraunces title over a small line, the (i) at the right */
+.wp-head { display: flex; align-items: flex-start; gap: 10px; }
+.wp-head > div { flex: 1; min-width: 0; }
+.wp-title { margin: 0; color: var(--wp-fg); font: 800 18px/22px "Fraunces Title", Georgia, serif; }
+.wp-sub { margin: 3px 0 0; color: var(--wp-muted); font-size: 13px; line-height: 17px; font-weight: 400; }
+.wp-info { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--wp-subtle); color: var(--wp-muted); }
+.wp-info svg { width: 18px; height: 18px; }
+/* the week: a count over each bar, the day under it; the bars have rounder tops and a flat paper shadow */
+.ins-card .ic-week { display: flex; align-items: flex-end; gap: 10px; height: 150px; margin: 0; padding: 16px 5px 0; list-style: none; }
+.ins-card .ic-week li { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+.ins-card .ic-week b, .ins-card .ic-week span { color: var(--wp-muted); font-size: 12px; line-height: 15px; }
+.ins-card .ic-week b { min-height: 15px; font-weight: 900; }
+.ins-card .ic-week span { font-weight: 700; }
+.ins-card .ic-week i { width: 100%; max-width: 31px; height: var(--h); border-radius: 6.5px 6.5px 2.6px 2.6px; background: var(--wp-soft); box-shadow: 2px 2.6px 0 var(--wp-shadow); transform-origin: 50% 100%; }
+.ins-card .ic-week .is-peak i { background: var(--wp-amber); }
+.ins-card .ic-week .is-none i { background: var(--wp-subtle); box-shadow: none; }
+/* under a dashed line: the parts of the day */
+.wp-tod { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--wp-border); }
+.wp-tod-h { display: flex; align-items: center; gap: 8px; margin: 0 0 13px; color: var(--wp-fg); font-size: 14px; line-height: 18px; font-weight: 900; }
+.wp-tod-h svg { width: 18px; height: 18px; color: var(--wp-muted); stroke-width: 2.2; }
+.ins-card .ic-tod { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ins-card .ic-tod li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.ins-card .ic-tod em { font: normal 19px/24px var(--emoji); }
+.ins-card .ic-tod span { min-width: 89px; color: var(--wp-fg); font-size: 13px; line-height: 16px; font-weight: 900; }
+.ins-card .ic-tod small { display: block; color: var(--wp-muted); font-size: 11px; line-height: 14px; font-weight: 700; }
+.ins-card .ic-tod i { flex: 1; min-width: 60px; height: 21px; border-radius: 6.5px; background: var(--wp-subtle); }
+.ins-card .ic-tod i::after { width: calc(var(--v) * 100%); background: var(--wp-soft2); }
+.ins-card .ic-tod b { min-width: 24px; text-align: right; color: var(--wp-muted); font-size: 14px; line-height: 18px; font-weight: 900; }
+.ins-card .ic-tod .is-peak span, .ins-card .ic-tod .is-peak b { color: var(--wp-ink); }
+.ins-card .ic-tod .is-peak i::after { background: var(--wp-amber); }
+/* the amber note */
+.ins-card .ic-call { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--wp-warm); color: var(--wp-ink); font-size: 13px; line-height: 18px; }
+.ins-card .ic-call svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+
+/* ---------- round 3: the dark-ink copies of the card headings (the section title's copy is .moon-h2) ---------- */
+.sky-ink .moon-h2.is-h3, .sky-ink .moon-h2.is-p { white-space: normal; }
+/* the ink's paper matches the moon's, which warms late in the afternoon (a .sky-gold disc fading in over it) */
+.ink-disc::after { content: ""; position: absolute; inset: 0; background: var(--gold-edge); opacity: var(--warm, 0); }
+.ink-disc .moon-h2 { z-index: 1; }
+/* the time-of-day bars grow in from 0 to here (cardIntro tweens --grow) */
+.ins-card .ic-tod i { --grow: 1; }
+
+/* ---------- round 3: the urge's sea and land (the user, 1 Dec) ---------- */
+/* the back water moves too: each layer's waves stand taller (scaled about its own mean waterline, so the layers keep
+   their places), they rise and fall slowly at their own pace, and the middle one drifts the other way. Only the
+   independent scale/translate properties, so the slide (transform) is untouched */
+.sea-0 { transform-origin: 0 5.55%; scale: 1 2.4; }
+.sea-1 { transform-origin: 0 10.8%; scale: 1 2.1; }
+.sea-2 { transform-origin: 0 16.4%; scale: 1 1.8; }
+.sea-3 { transform-origin: 0 24.4%; scale: 1 1.25; }
+@media (prefers-reduced-motion: no-preference) {
+  .sea-0 { animation: sea-slide 17s linear infinite, sea-bob 6.4s ease-in-out infinite; }
+  .sea-1 { animation: sea-slide 13s linear infinite reverse, sea-bob 5.2s ease-in-out -1.7s infinite; }
+  .sea-2 { animation: sea-slide 11s linear infinite, sea-bob 7.3s ease-in-out -3.1s infinite; }
+}
+@keyframes sea-bob { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 3px; } }
+/* the swell is a solid sheet a shade nearer than the water it rises from, with the sea's own flat shadow and no pale
+   outline (that read as see-through) */
+.home { --swell: #BE9EA8; }
+:root[data-theme="dark"] .home { --swell: #222B3E; }
+.sw-f { fill: var(--swell); }
+.sw-co { display: none; }
+/* the boat sits further in, nearer the middle */
+.boat { left: calc(24% - clamp(88px, 10vw, 150px) / 2); }
+@media (max-width: 879px) { .boat { left: 16%; } }
+/* taller mountains: the ridges stretch up from their foot */
+.dusk-ridges { transform-origin: 50% 100%; scale: 1 1.45; }
+@media (max-width: 879px) { .dusk-ridges { scale: none; } } /* phones: their ridges are already tall and reach the moon's words */
+
+/* ---------- round 3: '5,000 of us' right after the urge ---------- */
+/* the dusk turns into the night's own colour over the lower two thirds and eases out (the colour hint at 60%), so
+   it's almost flat where the 5,000 starts: no line where the two meet. No night1 stop: in dark it's lighter than
+   night0, which made a ridge (a line) halfway down */
+.nightfall { background: linear-gradient(to bottom, var(--s-dusk2) 0%, var(--s-dusk3) 18%, var(--s-night0) 36%, 60%, var(--s-night2) 100%); }
+.privacy { background: var(--s-night2); }
+
+/* Speed (#143): endless animations pause off screen (home.js adds .is-away); the parts that scroll moves get their own
+   layers, so they slide instead of being repainted (the ending's hills, the urge's sea blocks on phones) */
+.is-away .sea-l, .is-away .boat-art, .you.is-away::before, .you.is-away .you-star { animation-play-state: paused; }
+/* touch screens only: there the text is smoothed in grey anyway; on a desktop screen a layer under the ending's words
+   would turn their sharper colour smoothing grey, and desktops repaint these fine */
+@media (pointer: coarse) { .ending-land .eg, .dg { will-change: transform; } }
+
+/* Speed (#146): on touch screens the urge's fading fills, the boat and the sea get layers of their own, so their
+   every-frame fades and moves don't repaint the tall layer they sit in. On phones the clouds glide in and out. */
+@media (pointer: coarse) {
+  .us-storm, .us-night, .us-stars { will-change: opacity; }
+  .boat { will-change: transform; }
+  .sea { will-change: translate; }
+  .mt-time { will-change: transform; } /* the countdown changes many times a second: only its own small box repaints */
+}
+.cloud.is-glide { transition: transform 2.4s cubic-bezier(0.3, 0, 0.2, 1), opacity 1.8s ease; }
+
+/* (#146) the App lock card hangs on a red push pin, not tape: a flat shadow, the tape's red, a pale shine at the top left */
+.lock-card .tape{top:9px;width:26px;height:28px;margin-left:calc(26px / -2);rotate:0deg;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 28'%3E %3Ccircle cx='15' cy='16.5' r='9.5' fill='rgba%280,0,0,0.42%29'/%3E %3Ccircle cx='12.5' cy='12.5' r='9.5' fill='%23B4594F'/%3E %3Ccircle cx='12.5' cy='12.5' r='6' fill='%23CF7468'/%3E %3Cpath d='M6.6 10.4a6.6 6.6 0 0 1 5-4.6' fill='none' stroke='%23FFF1E4' stroke-opacity='0.75' stroke-width='2' stroke-linecap='round'/%3E %3C/svg%3E") center/contain no-repeat;}
+
+/* (#146) the ending's moon a little bigger (was clamp(34px, 3.6vw, 52px)) */
+.ending-moon { width: clamp(46px, 5vw, 72px); }
+
+/* ---------- #150 (3 Dec): on phones the cards sit straight ---------- */
+@media (max-width: 879px), (max-height: 559px) {
+  .ins-card, .lock-card { rotate: none; }
+  /* each tour card fades up once as it comes in (the script sets is-waiting; without it, or with reduced motion, it just shows) */
+  .tour .card-slot { transition: opacity 0.7s ease-out, translate 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .tour .card-slot.is-waiting { opacity: 0; translate: 0 28px; }
+}
